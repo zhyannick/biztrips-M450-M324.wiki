@@ -107,75 +107,125 @@ Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht wer
      ```
      Eine einfache Bestätigungsmeldung gibt an, dass die Bereitstellung abgeschlossen ist und die Website auf der entsprechenden Netlify-URL überprüft werden kann.
 
-# Testkonzepte
+# Testkonzept und Dokumentation
 
-## Testkonzept TripList
+## 1. Testkonzept
 
-### Testarten
+### Definition der Testarten
 
-- **Unit-Tests**:
-  - Testen einzelner Komponenten wie `TripList` und `Trip`.
-  - Überprüfung der korrekten Filterlogik.
+#### Unit Tests
+- **Zweck**: Testen einzelner Komponenten oder Funktionen isoliert, ohne externe Abhängigkeiten.
+- **Beispiele aus den Tests**:
+  - Überprüfen, ob die `Wishlist`-Komponente korrekt gerendert wird und Items anzeigt.
+  - Sicherstellen, dass die Nachricht `"Wishlist is empty"` angezeigt wird, wenn keine Items vorhanden sind.
+- **Tools**: Cypress Component Testing.
 
-- **Integrationstests**:
-  - Testen der Interaktion zwischen `TripList` und `Trip`.
-  - Sicherstellen, dass Props korrekt weitergegeben werden.
+#### Integrationstests
+- **Zweck**: Testen der Zusammenarbeit zwischen verschiedenen Komponenten oder Modulen.
+- **Beispiele aus den Tests**:
+  - Überprüfen, ob das Klicken auf den Button `"empty wishlist"` die gesamte Wunschliste leert.
+  - Sicherstellen, dass `addToWishlist` korrekt aufgerufen wird, wenn der Button `"Add to Wishlist"` geklickt wird.
+- **Tools**: Cypress Component Testing.
 
-- **E2E-Tests**:
-  - Simulieren eines vollständigen Benutzerworkflows (z. B. Filtern nach Monat und Hinzufügen zur Wunschliste).
+#### End-to-End (E2E)-Tests
+- **Zweck**: Testen der gesamten Benutzerinteraktion in einer realistischen Umgebung (Browser).
+- **Beispiele aus den Tests**:
+  - Simulieren eines Benutzers, der Trips filtert und zur Wunschliste hinzufügt.
+  - Sicherstellen, dass die UI korrekt aktualisiert wird, wenn API-Aufrufe abgeschlossen sind.
+- **Tools**: Cypress E2E Testing.
 
-## Testfälle
+---
 
-### Vorbedingungen
-- Die Komponente `TripList` erhält eine gültige `addToWishlist`-Funktion als Prop.
-- Eine Liste von Testdaten (`testTrips`) ist verfügbar.
+## 2. Dokumentation der Testfälle
 
-### Eingaben
-- Auswahl eines Monats im Dropdown-Menü.
-- Klick auf den "Add to Wishlist"-Button.
+### Wishlist Unit Tests
 
-### Erwartete Ergebnisse
-- Gefilterte Trips werden korrekt angezeigt.
-- Trips können zur Wunschliste hinzugefügt werden.
+#### Testfall 1: Rendern der Wishlist-Komponente
+| Kategorie        | Beschreibung                                                                 |
+|------------------|-------------------------------------------------------------------------------|
+| **Testart**      | Unit-Test                                                                    |
+| **Vorbedingungen** | Die `Wishlist`-Komponente wird mit einer Liste von zwei Items gemountet.    |
+| **Eingaben**     | Keine (nur Initialisierung).                                                 |
+| **Erwartetes Ergebnis** | Beide Items werden korrekt in der Tabelle angezeigt.                   |
+| **Nachbedingungen** | Die Tabelle enthält zwei Zeilen für die Items.                            |
 
-### Nachbedingungen
-- Der Zustand des Monatsfilters wird aktualisiert.
-- Die Wunschliste enthält den hinzugefügten Trip.
+#### Testfall 2: Leere Wunschliste anzeigen
+| Kategorie        | Beschreibung                                                                 |
+|------------------|-------------------------------------------------------------------------------|
+| **Testart**      | Unit-Test                                                                    |
+| **Vorbedingungen** | Die `Wishlist`-Komponente wird mit einer leeren Liste gemountet.           |
+| **Eingaben**     | Keine (nur Initialisierung).                                                 |
+| **Erwartetes Ergebnis** | Die Nachricht `"Wishlist is empty"` wird angezeigt.                   |
+| **Nachbedingungen** | Kein Eintrag wird in der Tabelle angezeigt.                               |
 
-## Testkonzept Wishlist
+#### Testfall 3: Entfernen eines Items
+| Kategorie        | Beschreibung                                                                 |
+|------------------|-------------------------------------------------------------------------------|
+| **Testart**      | Unit-Test                                                                    |
+| **Vorbedingungen** | Die `Wishlist` enthält mindestens ein Item (`Trip to Paris`).              |
+| **Eingaben**     | Klicken auf den "delete Item"-Button des ersten Eintrags.                    |
+| **Erwartetes Ergebnis** | Das Item wird aus der Tabelle entfernt.                                |
+| **Nachbedingungen** | Die Tabelle enthält keine Zeile für das entfernte Item (`Trip to Paris`). |
 
-### Testarten
+---
 
-- **Unit-/Mockup-Tests**:
-  - Testen einzelner Komponenten wie `Wishlist` und `WishlistItem`.
-  - Überprüfung der korrekten Darstellung und Funktionalität (z. B. Anzeige der Wunschliste, Löschen eines Items).
+### Wishlist Integration Tests
 
-- **Integrationstests**:
-  - Testen der Interaktion zwischen `Wishlist` und `WishlistItem`.
-  - Sicherstellen, dass Props korrekt weitergegeben werden und die Interaktionen zwischen den Komponenten funktionieren.
+#### Testfall 4: Leeren der Wunschliste
+| Kategorie        | Beschreibung                                                                 |
+|------------------|-------------------------------------------------------------------------------|
+| **Testart**      | Integrationstest                                                             |
+| **Vorbedingungen** | Die `Wishlist` enthält mehrere Items (`Trip to Paris`, `Trip to Rome`).    |
+| **Eingaben**     | Klicken auf den Button `"empty wishlist"`.                                   |
+| **Erwartetes Ergebnis** | Alle Items werden aus der Tabelle entfernt.                           |
+| **Nachbedingungen** | Die Tabelle zeigt nur die Nachricht `"Wishlist is empty"`.                |
 
-- **E2E-Tests**:
-  - Simulieren eines vollständigen Benutzerworkflows (z. B. Hinzufügen von Items zur Wunschliste, Löschen von Items und Leeren der Wunschliste).
+#### Testfall 5: Deaktivierter Button bei leerer Liste
+| Kategorie        | Beschreibung                                                                 |
+|------------------|-------------------------------------------------------------------------------|
+| **Testart**      | Integrationstest                                                             |
+| **Vorbedingungen** | Die `Wishlist` ist leer.                                                   |
+| **Eingaben**     | Keine (nur Initialisierung).                                                 |
+| **Erwartetes Ergebnis** | Der Button `"empty wishlist"` ist deaktiviert.                        |
+| **Nachbedingungen** | Der Button kann nicht geklickt werden.                                    |
 
-## Testfälle
+---
 
-### Vorbedingungen
+### TripList Unit Tests
 
-- Die Komponente `Wishlist` erhält eine gültige `wishlist`-Prop als Array.
-- Funktionen `removeFromWishlist` und `clearWishlist` werden als Props übergeben.
+#### Testfall 6: Rendern aller Trips
+| Kategorie        | Beschreibung                                                                 |
+|------------------|-------------------------------------------------------------------------------|
+| **Testart**      | Unit-Test                                                                    |
+| **Vorbedingungen** | Die `TripList` enthält alle Trips aus den Mock-Daten (`testTrips`).         |
+| **Eingaben**     | Keine (nur Initialisierung).                                                 |
+| **Erwartetes Ergebnis** | Alle Trips werden als Karten (`card.card-product`) angezeigt.         |
+| **Nachbedingungen** | Drei Karten sind sichtbar (`BT01`, `BT02`, `BT03`).                       |
 
-### Eingaben
+#### Testfall 7: Filterlogik
+| Kategorie        | Beschreibung                                                                 |
+|------------------|-------------------------------------------------------------------------------|
+| **Testart**      | Unit-Test                                                                    |
+| **Vorbedingungen** | Die `TripList` enthält alle Trips aus den Mock-Daten (`testTrips`).         |
+| **Eingaben**     | Auswahl eines Monats im Dropdown-Menü (`#month`).                            |
+| **Erwartetes Ergebnis** | Nur die Trips des ausgewählten Monats werden angezeigt.               |
+| **Nachbedingungen** | Die Tabelle zeigt nur gefilterte Trips an (z. B. Februar → BT01).         |
 
-- Klicken auf den "delete Item"-Button.
-- Klicken auf den "empty wishlist"-Button.
+---
 
-### Erwartete Ergebnisse
+### TripList Integration Tests
 
-- Das ausgewählte Item wird aus der Wunschliste entfernt.
-- Die gesamte Wunschliste wird geleert.
+#### Testfall 8: Hinzufügen zur Wunschliste
+- Kategorie: Integrationstest  
+- Vorbedingungen: Ein Trip ist in der TripList sichtbar  
+- Eingaben: Klick auf "Add to Wishlist" für einen Trip  
+- Erwartetes Ergebnis: Der ausgewählte Trip wird korrekt zur Wunschliste hinzugefügt.
 
-### Nachbedingungen
+---
 
-- Der Zustand der Wunschliste wird entsprechend aktualisiert.
-- Die leere Nachricht wird angezeigt, wenn keine Items mehr vorhanden sind.
+## Nachvollziehbare Testergebnisse
+
+### Beispielhafte Ergebnisse nach dem letzten Lauf
+
+#### Testlauf: Wishlist Unit Tests
 
