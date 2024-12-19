@@ -215,11 +215,13 @@ Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht wer
 
 ### TripList Integration Tests
 
-#### Testfall 8: Hinzufügen zur Wunschliste
-- Kategorie: Integrationstest  
-- Vorbedingungen: Ein Trip ist in der TripList sichtbar  
-- Eingaben: Klick auf "Add to Wishlist" für einen Trip  
-- Erwartetes Ergebnis: Der ausgewählte Trip wird korrekt zur Wunschliste hinzugefügt.
+#### Testfall 8: Hinzufügen eines Trips zur Wunschliste
+| Kategorie        | Beschreibung                                                                 |
+|------------------|-------------------------------------------------------------------------------|
+| **Testart**      | Integrationstest                                                             |
+| **Vorbedingungen** | Ein Trip ist in der `TripList` sichtbar.                                   |
+| **Eingaben**     | Klick auf "Add to Wishlist" für einen Trip.                                  |
+| **Erwartetes Ergebnis** | Der ausgewählte Trip wird korrekt zur Wunschliste hinzugefügt.         |
 
 ---
 
