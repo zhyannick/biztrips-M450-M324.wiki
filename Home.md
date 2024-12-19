@@ -255,9 +255,55 @@ Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht wer
 | **Nachbedingungen** | Ein Alert oder eine Benachrichtigung bestätigt das Hinzufügen.            |
 
 
-## Nachvollziehbare Testergebnisse
+## Testergebnisse
 
-### Beispielhafte Ergebnisse nach dem letzten Lauf
+### Wishlist Unit Tests
 
-#### Testlauf: Wishlist Unit Tests
+| Testfall                                   | Ergebnis  | Details                                                                                         |
+|--------------------------------------------|-----------|-------------------------------------------------------------------------------------------------|
+| Rendern der Wishlist-Komponente            | ✅ Bestanden | Zwei Items wurden korrekt angezeigt.                         |
+| Anzeige einer leeren Wunschliste           | ✅ Bestanden | Die Nachricht `"Wishlist is empty"` wurde korrekt angezeigt, wenn keine Items vorhanden waren. |
+| Entfernen eines Items aus der Wunschliste  | ✅ Bestanden | Nach dem Klicken auf "delete Item" wurde das Item korrekt entfernt.                            |
+
+---
+
+### Wishlist Integration Tests
+
+| Testfall                                   | Ergebnis  | Details                                                                                         |
+|--------------------------------------------|-----------|-------------------------------------------------------------------------------------------------|
+| Leeren der gesamten Wunschliste            | ✅ Bestanden | Nach dem Klicken auf "empty wishlist" wurden alle Items entfernt und die Nachricht angezeigt.  |
+| Deaktivierter Button bei leerer Liste      | ✅ Bestanden | Der Button `"empty wishlist"` war deaktiviert, wenn die Liste leer war.                        |
+
+---
+
+### TripList Unit Tests
+
+| Testfall                                   | Ergebnis  | Details                                                                                         |
+|--------------------------------------------|-----------|-------------------------------------------------------------------------------------------------|
+| Rendern aller Trips                        | ✅ Bestanden | Alle drei Trips (`BT01`, `BT02`, `BT03`) wurden korrekt angezeigt.                             |
+| Filtern nach Monat                         | ✅ Bestanden | Nur Trips des ausgewählten Monats wurden korrekt gefiltert angezeigt (z. B. Februar → BT01).  |
+| Anzeige einer leeren Nachricht             | ✅ Bestanden | Die Nachricht `"Productlist is empty"` wurde korrekt angezeigt, wenn keine Trips vorhanden waren. |
+| Hinzufügen eines Trips zur Wunschliste     | ✅ Bestanden | Nach dem Klicken auf "Add to Wishlist" wurde der Trip korrekt zur Wunschliste hinzugefügt.     |
+
+---
+
+### TripList Integration Tests
+
+| Testfall                                   | Ergebnis  | Details                                                                                         |
+|--------------------------------------------|-----------|-------------------------------------------------------------------------------------------------|
+| Rendern aller Trips                        | ✅ Bestanden | Alle drei Trips (`BT01`, `BT02`, `BT03`) wurden korrekt angezeigt.                             |
+| Hinzufügen eines Trips zur Wunschliste     | ✅ Bestanden | Die Funktion `addToWishlist` wurde korrekt mit dem ausgewählten Trip aufgerufen.               |
+
+---
+
+### TripList E2E Tests
+
+| Testfall                                   | Ergebnis  | Details                                                                                         |
+|--------------------------------------------|-----------|-------------------------------------------------------------------------------------------------|
+| Anzeigen aller Trips                       | ✅ Bestanden | Alle Trips aus den Mock-Daten (`BT01`, `BT02`, `BT03`) wurden korrekt angezeigt.               |
+| Filtern nach Monat                         | ✅ Bestanden | Nur Trips des ausgewählten Monats wurden korrekt gefiltert angezeigt (z. B. Februar → BT01).  |
+| Hinzufügen eines Trips zur Wunschliste     | ✅ Bestanden | Der Trip wurde erfolgreich zur Wunschliste hinzugefügt und ein Alert wurde ausgelöst.          |
+
+---
+
 
