@@ -225,6 +225,36 @@ Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht wer
 
 ---
 
+### TripList E2E Tests
+
+#### Testfall 1: Anzeigen aller Trips
+| Kategorie        | Beschreibung                                                                 |
+|------------------|-------------------------------------------------------------------------------|
+| **Testart**      | End-to-End-Test                                                              |
+| **Vorbedingungen** | Die `TripList`-Komponente wird korrekt gerendert.                          |
+| **Eingaben**     | Keine (Initialisierung der Seite).                                           |
+| **Erwartetes Ergebnis** | Alle Trips aus den Mock-Daten (`testTrips`) werden angezeigt.          |
+| **Nachbedingungen** | Drei Karten (`BT01`, `BT02`, `BT03`) sind sichtbar.                       |
+
+#### Testfall 2: Filtern nach Monat
+| Kategorie        | Beschreibung                                                                 |
+|------------------|-------------------------------------------------------------------------------|
+| **Testart**      | End-to-End-Test                                                              |
+| **Vorbedingungen** | Die `TripList` enthält alle Trips aus den Mock-Daten (`testTrips`).         |
+| **Eingaben**     | Auswahl eines Monats im Dropdown-Menü (`#month`).                            |
+| **Erwartetes Ergebnis** | Nur die Trips des ausgewählten Monats werden angezeigt.               |
+| **Nachbedingungen** | - Februar → 1 Karte (`BT01`) sichtbar.<br>- Januar → Nachricht `"Productlist is empty"`. |
+
+#### Testfall 3: Hinzufügen eines Trips zur Wunschliste
+| Kategorie        | Beschreibung                                                                 |
+|------------------|-------------------------------------------------------------------------------|
+| **Testart**      | End-to-End-Test                                                              |
+| **Vorbedingungen** | Ein Trip ist in der `TripList` sichtbar.                                   |
+| **Eingaben**     | Klick auf "Add to Wishlist" für einen Trip.                                  |
+| **Erwartetes Ergebnis** | Der ausgewählte Trip wird korrekt zur Wunschliste hinzugefügt.         |
+| **Nachbedingungen** | Ein Alert oder eine Benachrichtigung bestätigt das Hinzufügen.            |
+
+
 ## Nachvollziehbare Testergebnisse
 
 ### Beispielhafte Ergebnisse nach dem letzten Lauf
