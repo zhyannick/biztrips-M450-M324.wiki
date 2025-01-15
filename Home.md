@@ -122,6 +122,72 @@ Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht wer
      ```
      Eine einfache Bestätigungsmeldung gibt an, dass die Bereitstellung abgeschlossen ist und die Website auf der entsprechenden Netlify-URL überprüft werden kann.
 
+# Erklärung des Test-Workflows (`test.yml`)
+
+Dieser Workflow definiert eine Testpipeline, die automatisch Tests ausführt, wenn Änderungen in den `main`-Branch gepusht werden.
+
+## Jobs
+
+1. **Test**
+
+   Der Test-Job überprüft den Quellcode auf Funktionalität, indem er Abhängigkeiten installiert, die Anwendung startet und Tests ausführt.
+
+   - **runs-on**: ubuntu-latest  
+     Der Job läuft auf einem Ubuntu-Linux-Betriebssystem.
+
+   **Schritte im Test-Job**
+
+   - **Checkout des Repositorys**  
+     ```yaml
+     - uses: actions/checkout@v4
+     ```
+     Dieser Schritt checkt den Quellcode des Repositories in die GitHub Actions-Laufzeitumgebung aus, damit er für die weiteren Schritte verfügbar ist.
+
+   - **Node.js einrichten**  
+     ```yaml
+     - name: Set up Node.js
+       uses: actions/setup-node@v4
+       with:
+         node-version: "20"
+     ```
+     In diesem Schritt wird Node.js in der Version 20 installiert und die Umgebung entsprechend konfiguriert.
+
+   - **Abhängigkeiten installieren**  
+     ```yaml
+     - name: Install dependencies
+       run: npm install
+     ```
+     Der Befehl `npm install` wird ausgeführt, um alle im Projekt definierten Abhängigkeiten zu installieren. Dies wird durch die `package.json`-Datei im Projekt gesteuert.
+
+   - **Anwendung starten**  
+     ```yaml
+     - name: Start application
+       run: npm start &
+       env:
+         CI: true
+     ```
+     Dieser Schritt startet die Anwendung im Hintergrund mit dem Befehl `npm start &`. Die Umgebungsvariable `CI` wird auf `true` gesetzt, um sicherzustellen, dass die Anwendung im Continuous-Integration-Modus läuft.
+
+   - **Warten auf die Anwendung**  
+     ```yaml
+     - name: Wait for application to be ready
+       run: npx wait-on http://localhost:3000
+     ```
+     Mit dem Befehl `npx wait-on http://localhost:3000` wird gewartet, bis die Anwendung unter `http://localhost:3000` verfügbar ist. Dies stellt sicher, dass die Tests erst starten, wenn die Anwendung bereit ist.
+
+   - **Cypress-Tests ausführen**  
+     ```yaml
+     - name: Run Cypress tests
+       run: npx cypress run
+     ```
+     Dieser Schritt führt die automatisierten Tests mit Cypress im Headless-Modus aus. Cypress überprüft die Funktionalität der Anwendung basierend auf vordefinierten Testfällen.
+
+## Zusammenfassung
+
+Dieser Workflow gewährleistet, dass Änderungen im `main`-Branch vor ihrer Integration durch eine vollständige Testpipeline überprüft werden. Die Schritte umfassen das Einrichten der Umgebung, das Installieren von Abhängigkeiten, das Starten der Anwendung und das Ausführen von Tests, um sicherzustellen, dass der Code stabil und funktional bleibt.
+
+
+
 # Testkonzept und Dokumentation
 
 ## 1. Testkonzept
