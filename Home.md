@@ -110,11 +110,7 @@ Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht wer
      ```
      Dieser Schritt führt die automatisierten Tests mit Cypress im Headless-Modus aus. Cypress überprüft die Funktionalität der Anwendung basierend auf vordefinierten Testfällen.
 
-## Zusammenfassung
-
-Dieser Workflow gewährleistet, dass Änderungen im `main`-Branch vor ihrer Integration durch eine vollständige Testpipeline überprüft werden. Die Schritte umfassen das Einrichten der Umgebung, das Installieren von Abhängigkeiten, das Starten der Anwendung und das Ausführen von Tests, um sicherzustellen, dass der Code stabil und funktional bleibt.
-
-2. **Deploy**
+3. **Deploy**
 
    Der zweite Job führt die Bereitstellung (Deployment) durch. Er benötigt den erfolgreichen Abschluss des Build-Jobs (`needs: build`).
 
