@@ -1,3 +1,18 @@
+# **Projekt: biztrips 'up in the sky' - Testing & Pipelines**
+
+## **1. Ausgangslage**
+Die Business-Trip-App dient als Abschlussprojekt für die Module 450 (Testing) und 324 (DevOps). Ziel ist es, die Applikation zu testen und eine automatisierte CI/CD-Pipeline zu erstellen. Die App basiert auf einem React-Frontend und einem JSON-Server als Backend.
+
+### **Projektanforderungen**
+- **Frontend**: ReactJS
+- **Backend**: JSON-Server (Port 3001)
+- **Funktionalitäten**:
+  - Anzeige von Business Trips, Mitarbeitern und Flügen
+  - Speicherung und Abruf der Daten über eine REST-API
+- **Deployment**: Automatisierung mit GitHub Actions und Veröffentlichung auf Netlify
+
+---
+
 # CI
 
 Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht werden.
