@@ -13,55 +13,57 @@ Die Business-Trip-App dient als Abschlussprojekt für die Module 450 (Testing) u
 
 ---
 
-# CI
+# Erklärung des CI-Workflows
 
-Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht werden.
+Dieser Workflow definiert eine vollständige CI/CD-Pipeline, die automatisch die folgenden Schritte ausführt, wenn Änderungen in den `main`-Branch gepusht werden: Build, Test und Deployment.
 
 ## Jobs
 
 1. **Build**
 
-   Der erste Job kümmert sich um den Bau und das Pushen eines Docker-Images.
+   Der Build-Job baut das Docker-Image und pusht es in Docker Hub.
 
    - **runs-on**: ubuntu-latest  
      Der Job läuft auf einem Ubuntu-Linux-Betriebssystem.
 
    **Schritte im Build-Job**
 
-   - **Checkout des Repositorys**
+   - **Checkout des Repositorys**  
      ```yaml
      - uses: actions/checkout@v3
      ```
-     Dieser Schritt checkt den Quellcode des Repositories in die GitHub Actions-Laufzeitumgebung aus, um ihn für die nächsten Schritte verfügbar zu machen.
+     Dieser Schritt checkt den Quellcode des Repositories in die GitHub Actions-Laufzeitumgebung aus, um den Code für die folgenden Schritte verfügbar zu machen.
 
-   - **Docker-Image bauen**
+   - **Docker-Image bauen**  
      ```yaml
      - name: Build the Docker image
        run: docker build -t yannickzh/biztrips-m450-m324 .
      ```
-     Hier wird ein Docker-Image mit dem Tag `yannickzh/biztrips-m450-m324` aus dem aktuellen Verzeichnis (.) gebaut.
+     Hier wird ein Docker-Image mit dem Tag `yannickzh/biztrips-m450-m324` aus dem aktuellen Verzeichnis (.) gebaut. Dies stellt sicher, dass das Image die neueste Version der Anwendung enthält.
 
-   - **Login bei Docker Hub**
+   - **Login bei Docker Hub**  
      ```yaml
      - name: Log in to Docker Hub
        run: echo "${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}" | docker login -u yannickzh --password-stdin
      ```
-     Der Workflow loggt sich mit den Zugangsdaten (gespeichert als GitHub Secrets) in Docker Hub ein, um das Image hochladen zu können.
+     In diesem Schritt wird eine sichere Anmeldung bei Docker Hub durchgeführt, um das Docker-Image hochladen zu können. Die Zugangsdaten (Token) werden als GitHub Secrets bereitgestellt.
 
-   - **Docker-Image pushen**
+   - **Docker-Image pushen**  
      ```yaml
      - name: Push the Docker image
        run: docker push yannickzh/biztrips-m450-m324
      ```
-     Das zuvor gebaute Docker-Image wird in das Docker Hub Repository `yannickzh/biztrips-m450-m324` hochgeladen.
-
+     Nach dem erfolgreichen Bau des Docker-Images wird dieses in das Docker Hub Repository hochgeladen.
 
 2. **Test**
 
-   Der Test-Job überprüft den Quellcode auf Funktionalität, indem er Abhängigkeiten installiert, die Anwendung startet und Tests ausführt.
+   Der Test-Job überprüft den Quellcode auf Funktionalität, indem er Abhängigkeiten installiert, die Anwendung startet und Cypress-Tests ausführt.
+
+   - **needs: build**  
+     Der Test-Job hängt von der erfolgreichen Ausführung des Build-Jobs ab. Er wird nur ausgeführt, wenn der Build-Job erfolgreich abgeschlossen wurde.
 
    - **runs-on**: ubuntu-latest  
-     Der Job läuft auf einem Ubuntu-Linux-Betriebssystem.
+     Der Job läuft ebenfalls auf einem Ubuntu-Linux-Betriebssystem.
 
    **Schritte im Test-Job**
 
@@ -69,7 +71,7 @@ Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht wer
      ```yaml
      - uses: actions/checkout@v4
      ```
-     Dieser Schritt checkt den Quellcode des Repositories in die GitHub Actions-Laufzeitumgebung aus, damit er für die weiteren Schritte verfügbar ist.
+     Dieser Schritt checkt den Quellcode des Repositories aus, um ihn für die nächsten Schritte (Abhängigkeitsinstallation und Tests) verfügbar zu machen.
 
    - **Node.js einrichten**  
      ```yaml
@@ -78,7 +80,7 @@ Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht wer
        with:
          node-version: "20"
      ```
-     In diesem Schritt wird Node.js in der Version 20 installiert und die Umgebung entsprechend konfiguriert.
+     Hier wird Node.js in Version 20 installiert und die Umgebung entsprechend konfiguriert.
 
    - **Abhängigkeiten installieren**  
      ```yaml
@@ -94,53 +96,56 @@ Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht wer
        env:
          CI: true
      ```
-     Dieser Schritt startet die Anwendung im Hintergrund mit dem Befehl `npm start &`. Die Umgebungsvariable `CI` wird auf `true` gesetzt, um sicherzustellen, dass die Anwendung im Continuous-Integration-Modus läuft.
+     In diesem Schritt wird die Anwendung im Hintergrund mit `npm start &` gestartet. Die Umgebungsvariable `CI` wird auf `true` gesetzt, um sicherzustellen, dass die Anwendung im Continuous-Integration-Modus läuft.
 
    - **Warten auf die Anwendung**  
      ```yaml
      - name: Wait for application to be ready
        run: npx wait-on http://localhost:3000
      ```
-     Mit dem Befehl `npx wait-on http://localhost:3000` wird gewartet, bis die Anwendung unter `http://localhost:3000` verfügbar ist. Dies stellt sicher, dass die Tests erst starten, wenn die Anwendung bereit ist.
+     Hier wird mit `npx wait-on http://localhost:3000` gewartet, bis die Anwendung unter `http://localhost:3000` bereit ist. Dies stellt sicher, dass die Tests erst starten, wenn die Anwendung vollständig läuft.
 
    - **Cypress-Tests ausführen**  
      ```yaml
      - name: Run Cypress tests
        run: npx cypress run
      ```
-     Dieser Schritt führt die automatisierten Tests mit Cypress im Headless-Modus aus. Cypress überprüft die Funktionalität der Anwendung basierend auf vordefinierten Testfällen.
+     In diesem Schritt werden die automatisierten Tests mit Cypress im Headless-Modus ausgeführt, um sicherzustellen, dass die Anwendung fehlerfrei funktioniert.
 
 3. **Deploy**
 
-   Der zweite Job führt die Bereitstellung (Deployment) durch. Er benötigt den erfolgreichen Abschluss des Build-Jobs (`needs: build`).
+   Der Deploy-Job sorgt dafür, dass die Anwendung nach erfolgreichen Tests auf Netlify bereitgestellt wird.
+
+   - **needs: test**  
+     Der Deploy-Job wird nur ausgeführt, wenn der Test-Job erfolgreich abgeschlossen wurde.
 
    - **runs-on**: ubuntu-latest  
-     Auch dieser Job läuft auf einem Ubuntu-Linux-Betriebssystem.
+     Der Job läuft auf einem Ubuntu-Linux-Betriebssystem.
 
    **Schritte im Deploy-Job**
 
-   - **Checkout des Repositorys**
+   - **Checkout des Repositorys**  
      ```yaml
      - name: Checkout repository
        uses: actions/checkout@v4
      ```
-     Ähnlich wie im Build-Job wird hier das Repository ausgecheckt, um es für die weiteren Schritte verfügbar zu machen.
+     Der Quellcode wird erneut ausgecheckt, um ihn für den Build- und Deployment-Prozess verfügbar zu machen.
 
-   - **Setup von Docker Buildx**
+   - **Docker Setup für den Build**  
      ```yaml
      - name: Set up Docker
        uses: docker/setup-buildx-action@v3
      ```
-     Dieser Schritt richtet Docker Buildx ein, ein erweitertes Tool für das Bauen von Multi-Plattform-Docker-Images.
+     Dieser Schritt sorgt dafür, dass Docker auf der GitHub Actions-Laufzeitumgebung korrekt eingerichtet wird, um die folgenden Docker-Befehle auszuführen.
 
-   - **Docker-Image ziehen**
+   - **Docker-Image herunterladen**  
      ```yaml
      - name: Pull the Docker image
        run: docker pull yannickzh/biztrips-m450-m324:latest
      ```
-     Das zuvor gepushte Docker-Image wird aus Docker Hub heruntergeladen.
+     Das Docker-Image, das im Build-Job erstellt wurde, wird hier heruntergeladen.
 
-   - **Extrahieren der App-Dateien aus dem Container**
+   - **App-Dateien aus dem Container extrahieren**  
      ```yaml
      - name: Extract app files from the container
        run: |
@@ -149,16 +154,16 @@ Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht wer
          docker cp $container_id:/app/build ./app/
          docker rm $container_id
      ```
-     Ein temporärer Container wird aus dem heruntergeladenen Image erstellt. Die App-Dateien (vermutlich der Build der Anwendung) werden aus dem Container-Verzeichnis `/app/build` extrahiert und lokal gespeichert. Der temporäre Container wird anschließend gelöscht.
+     Ein Container wird aus dem heruntergeladenen Docker-Image erstellt, und die Build-Dateien der Anwendung werden aus dem Container extrahiert und in das lokale Verzeichnis `./app/build` kopiert.
 
-   - **Netlify CLI installieren**
+   - **Netlify CLI installieren**  
      ```yaml
      - name: Install Netlify CLI
        run: npm install -g netlify-cli
      ```
-     Die Netlify Command Line Interface (CLI) wird global installiert, um die Anwendung auf Netlify bereitzustellen.
+     Die Netlify CLI wird installiert, um die Anwendung auf Netlify bereitzustellen.
 
-   - **Deployment auf Netlify durchführen**
+   - **Deployment auf Netlify**  
      ```yaml
      - name: Deploy to Netlify
        env:
@@ -167,15 +172,25 @@ Dieser Workflow wird ausgelöst, wenn Änderungen in den main-Branch gepusht wer
        run: |
          netlify deploy --dir=./app/build --prod
      ```
-     Die App-Dateien werden mit der Netlify CLI aus dem Verzeichnis `./app/build` bereitgestellt. Die Bereitstellung erfolgt im Produktionsmodus (`--prod`) mithilfe von Umgebungsvariablen (`NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID`), die als Secrets definiert sind.
+     Die Anwendung wird mit der Netlify CLI im Produktionsmodus auf Netlify bereitgestellt. Die Zugangsdaten (Netlify API Token und Site ID) werden sicher aus GitHub Secrets abgerufen.
 
-   - **Deployment überprüfen**
+   - **Deployment-Verifikation**  
      ```yaml
      - name: Verify Deployment
        run: |
          echo "Deployment to Netlify complete. You can check the site at your Netlify URL."
      ```
-     Eine einfache Bestätigungsmeldung gibt an, dass die Bereitstellung abgeschlossen ist und die Website auf der entsprechenden Netlify-URL überprüft werden kann.
+     Dieser Schritt gibt eine Bestätigung aus, dass das Deployment auf Netlify erfolgreich abgeschlossen wurde.
+
+---
+
+### Zusammenfassung:
+Diese GitHub Actions-Pipeline führt drei Hauptaufgaben durch:
+1. **Build**: Bauen und Pushen eines Docker-Images in Docker Hub.
+2. **Test**: Starten der Anwendung und Ausführen von Cypress-Tests, um die Funktionalität zu überprüfen.
+3. **Deploy**: Nach erfolgreichen Tests wird die Anwendung auf Netlify bereitgestellt.
+
+Die Pipeline stellt sicher, dass die Anwendung nur dann bereitgestellt wird, wenn der Build erfolgreich ist und alle Tests bestanden wurden.
 
 # Testkonzept und Dokumentation
 
