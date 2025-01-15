@@ -197,7 +197,17 @@ Die Pipeline stellt sicher, dass die Anwendung nur dann bereitgestellt wird, wen
 ## 1. Testkonzept
 
 ### Definition der Testarten
+## **2. Testkonzept**
 
+#### **Testumgebung**
+- **Frontend**: Jest, React Testing Library, Cypress
+- **Backend**: Postman für Schnittstellentests
+- **Testdaten**: JSON-Files
+
+#### **Rollen und Verantwortlichkeiten**
+Alle Tests werden von einem agilen Team durchgeführt. Die Hauptverantwortung liegt bei den Entwicklern.
+
+### **Testabdeckung**
 #### Unit Tests
 - **Zweck**: Testen einzelner Komponenten oder Funktionen isoliert, ohne externe Abhängigkeiten.
 - **Beispiele aus den Tests**:
