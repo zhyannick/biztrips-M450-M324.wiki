@@ -1,6 +1,6 @@
 # **Projekt: biztrips 'up in the sky' - Testing & Pipelines**
 
-## **1. Ausgangslage**
+# **Ausgangslage**
 Die Business-Trip-App dient als Abschlussprojekt für die Module 450 (Testing) und 324 (DevOps). Ziel ist es, die Applikation zu testen und eine automatisierte CI/CD-Pipeline zu erstellen. Die App basiert auf einem React-Frontend und einem JSON-Server als Backend.
 
 ### **Projektanforderungen**
