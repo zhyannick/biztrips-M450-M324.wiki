@@ -196,9 +196,6 @@ Die Pipeline stellt sicher, dass die Anwendung nur dann bereitgestellt wird, wen
 
 ## 1. Testkonzept
 
-### Definition der Testarten
-## **2. Testkonzept**
-
 #### **Testumgebung**
 - **Frontend**: Jest, React Testing Library, Cypress
 - **Backend**: Postman für Schnittstellentests
