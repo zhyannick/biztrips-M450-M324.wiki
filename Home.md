@@ -11,6 +11,11 @@ Die Business-Trip-App dient als Abschlussprojekt für die Module 450 (Testing) u
   - Speicherung und Abruf der Daten über eine REST-API
 - **Deployment**: Automatisierung mit GitHub Actions und Veröffentlichung auf Netlify
 
+### **Rollen und Verantwortlichkeiten**
+Alle Tests werden von einem agilen Team durchgeführt. Die Hauptverantwortung liegt bei den Entwicklern.
+Scrum-Master: Yannick
+Entwickler: Magdalena, Rosani
+
 ---
 
 # Erklärung des CI-Workflows
