@@ -13,8 +13,8 @@ Die Business-Trip-App dient als Abschlussprojekt für die Module 450 (Testing) u
 
 ### **Rollen und Verantwortlichkeiten**
 Alle Tests werden von einem agilen Team durchgeführt. Die Hauptverantwortung liegt bei den Entwicklern.
-Scrum-Master: Yannick
-Entwickler: Magdalena, Rosani
+- Scrum-Master: Yannick
+- Entwickler: Magdalena, Rosani
 
 ---
 
